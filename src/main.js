@@ -114,8 +114,8 @@ function camera(dt, inp) {
   else if (S.mode === 'done') { const a = 2.5 + S.doneT * .10, d = 6.5 + Math.min(S.doneT, 6) * .25; tgt.set(P.p.x + Math.sin(a) * d, P.p.y + 1.7, P.p.z + Math.cos(a) * d); look.set(P.p.x, P.p.y + 1.6, P.p.z); gnd(tgt, .6); fov = 52; kp = 1.6; }
   else {
     const vh = Math.hypot(P.v.x, P.v.z), dx = vh > 1.5 ? P.v.x / vh : Math.sin(P.yaw), dz = vh > 1.5 ? P.v.z / vh : -Math.cos(P.yaw); camS.dx = camS.init ? damp(camS.dx, dx, 5, dt) : dx; camS.dz = camS.init ? damp(camS.dz, dz, 5, dt) : dz; const L = Math.hypot(camS.dx, camS.dz), ux = camS.dx / L, uz = camS.dz / L; const slope = clamp(P.v.y / Math.max(sp, 4), -.75, .4); const low = S.cam === 1; let D = (low ? 3.7 : 4.9) + k * 1.0, H = low ? .95 : 1.85; if (!P.ground) { const a = clamp(P.air, 0, 1.4); D += a * 1.3; H += a * .25; fov += a * 3; }
-    if (S.cine > 0 || inp.back) { const c = S.cine > 0 ? sstep(0, .35, 2.6 - S.cine) * sstep(0, .55, S.cine) : 1; if (c > .5 || inp.back) { tgt.set(P.p.x + ux * 6.8 - uz * 1.9, P.p.y + 1.15, P.p.z + uz * 6.8 + ux * 1.9); look.set(P.p.x - ux * 14, P.p.y + 5.2, P.p.z - uz * 14); fov = 66; gnd(tgt, .6); if (!camS.rev) { camS.rev = true; camS.pos.copy(tgt); camS.look.copy(look); } kp = 16; } }
-    if (!(S.cine > .3 || inp.back)) { if (camS.rev) { camS.rev = false; camS.init = false; }
+    const rev = inp.back || (S.cine > .27 && S.cine < 2.43); if (rev) { { tgt.set(P.p.x + ux * 6.8 - uz * 1.9, P.p.y + 1.15, P.p.z + uz * 6.8 + ux * 1.9); look.set(P.p.x - ux * 14, P.p.y + 5.2, P.p.z - uz * 14); fov = 66; gnd(tgt, .6); if (!camS.rev) { camS.rev = true; camS.pos.copy(tgt); camS.look.copy(look); } kp = 16; } }
+    if (!rev) { if (camS.rev) { camS.rev = false; camS.init = false; }
       if (S.cam === 2 && P.crash <= 0) { tgt.copy(skier.headWorld).add(V(ux * .16, .04, uz * .16)); look.copy(tgt).add(V(ux * 10, slope * 9 - .6, uz * 10)); fov += 8; roll = -P.lean * .32; kp = 60; }
       else { tgt.set(P.p.x - ux * D, P.p.y + H - slope * D * .72, P.p.z - uz * D); look.set(P.p.x + ux * 5.5, P.p.y + 1.15 + slope * 4.2, P.p.z + uz * 5.5); roll = -P.lean * .13; gnd(tgt, .75); } }
   }
